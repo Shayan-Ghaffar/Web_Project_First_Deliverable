@@ -1,4 +1,6 @@
 using KhoyaPaya.Data;
+using KhoyaPaya.Interfaces;
+using KhoyaPaya.Repositories;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,6 +17,9 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options => options.SignIn.R
 
 builder.Services.AddControllersWithViews();
 
+builder.Services.AddScoped<IItemRepository, ItemRepository>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IStatsRepository, StatsRepository>();
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())

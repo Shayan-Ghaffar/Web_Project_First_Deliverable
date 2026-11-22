@@ -1,30 +1,41 @@
+using KhoyaPaya.Interfaces;
+using KhoyaPaya.Models;
+using KhoyaPaya.Repositories;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.SqlClient;
-using Dapper;
-using KhoyaPaya.Models;
+
 namespace KhoyaPaya.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly string _connectionString;
+        private readonly IItemRepository _itemRepo;
+        private readonly IUserRepository _userRepo;
+        private readonly IStatsRepository _statsRepo;
         private readonly IWebHostEnvironment _env;
-        public HomeController(IConfiguration configuration, IWebHostEnvironment env)
+        public HomeController(
+            IItemRepository itemRepo,
+            IUserRepository userRepo,
+            IStatsRepository statsRepo,
+            IWebHostEnvironment env)
         {
-            _connectionString = configuration.GetConnectionString("DefaultConnection");
+            _itemRepo = itemRepo;
+            _userRepo = userRepo;
+            _statsRepo = statsRepo;
             _env = env;
         }
         public IActionResult Index()
         {
-            List<ItemModel> items = new List<ItemModel>();
-
-            using (SqlConnection conn = new SqlConnection(_connectionString))
-            {
-                string sql = "SELECT Id, Title, Description, Category, ImagePath, PostedBy, CreatedAt FROM items ORDER BY CreatedAt DESC";
-                items = conn.Query<ItemModel>(sql).ToList();
-            }
-
+            var items = _itemRepo.GetAllItems();
+            ViewBag.LostCount = _statsRepo.GetLostItemsCount();
+            ViewBag.FoundCount = _statsRepo.GetFoundItemsCount();
+            ViewBag.TotalUsers = _userRepo.GetTotalRegisteredUsers();
             return View(items);
+        }
+        [HttpGet]
+        public IActionResult SearchItems(string searchText, string category)
+        {
+            var items = _itemRepo.SearchItems(searchText, category);
+            return Json(items);
         }
         [HttpPost]
         [Authorize]
@@ -38,37 +49,24 @@ namespace KhoyaPaya.Controllers
                 {
                     Directory.CreateDirectory(uploadsFolder);
                 }
-
                 string uniqueFileName = Guid.NewGuid().ToString() + "_" + Path.GetFileName(imageFile.FileName);
                 string filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
                 using (FileStream fileStream = new FileStream(filePath, FileMode.Create))
                 {
                     imageFile.CopyTo(fileStream);
                 }
-
                 imagePath = "/uploads/" + uniqueFileName;
             }
-
-            string postedBy = User.Identity?.Name ?? "Anonymous";
-            using (SqlConnection conn = new SqlConnection(_connectionString))
+            var newItem = new ItemModel
             {
-                string sql = @"INSERT INTO items (Title, Description, Category, ImagePath, PostedBy, CreatedAt) 
-                               VALUES (@Title, @Description, @Category, @ImagePath, @PostedBy, @CreatedAt)";
-
-                var parameters = new
-                {
-                    Title = title,
-                    Description = description,
-                    Category = string.IsNullOrEmpty(category) ? "LOST" : category,
-                    ImagePath = imagePath,
-                    PostedBy = postedBy,
-                    CreatedAt = DateTime.Now
-                };
-
-                conn.Execute(sql, parameters);
-            }
-
+                Title = title,
+                Description = description,
+                Category = string.IsNullOrEmpty(category) ? "LOST" : category,
+                ImagePath = imagePath,
+                PostedBy = User.Identity?.Name ?? "Anonymous",
+                CreatedAt = DateTime.Now
+            };
+            _itemRepo.AddItem(newItem);
             return RedirectToAction("Index");
         }
     }
