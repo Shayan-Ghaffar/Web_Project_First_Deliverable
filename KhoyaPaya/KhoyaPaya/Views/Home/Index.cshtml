@@ -2,6 +2,8 @@
 
 @{
     ViewData["Title"] = "Home - Khoya Paya";
+    string lastSearchText = ViewBag.LastSearchText as string ?? string.Empty;
+    string lastCategory = ViewBag.LastCategory as string ?? string.Empty;
 }
 
 <style>
@@ -12,15 +14,17 @@
 </style>
 
 <div class="container my-4">
+    @await Component.InvokeAsync("ItemStats")
+
     <div class="row g-2 mb-4">
         <div class="col-md-8">
-            <input type="text" id="searchInput" class="form-control shadow-sm" placeholder="Search lost items..." style="background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(255, 255, 255, 0.6);">
+            <input type="text" id="searchInput" value="@lastSearchText" class="form-control shadow-sm" placeholder="Search lost items..." style="background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(255, 255, 255, 0.6);">
         </div>
         <div class="col-md-4">
             <select id="categoryFilter" class="form-select shadow-sm" style="background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(255, 255, 255, 0.6);">
-                <option value="" selected>All Items</option>
-                <option value="LOST">Lost Items Only</option>
-                <option value="FOUND">Found Items Only</option>
+                <option value="" selected="@(string.IsNullOrEmpty(lastCategory))">All Items</option>
+                <option value="LOST" selected="@(lastCategory == "LOST")">Lost Items Only</option>
+                <option value="FOUND" selected="@(lastCategory == "FOUND")">Found Items Only</option>
             </select>
         </div>
     </div>
@@ -136,6 +140,11 @@
                     }
                 });
             }
+
+            if ($('#searchInput').val() !== '' || $('#categoryFilter').val() !== '') {
+                loadItems();
+            }
+
             $('#searchInput').on('keyup', loadItems);
             $('#categoryFilter').on('change', loadItems);
         });

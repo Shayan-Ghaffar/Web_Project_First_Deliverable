@@ -1,0 +1,22 @@
+﻿@model KhoyaPaya.ViewComponents.ItemStatsViewModel
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="p-3 rounded-4 shadow-sm text-center" style="background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(255, 255, 255, 0.6);">
+            <div class="text-danger fw-bold small text-uppercase">Lost Items</div>
+            <div class="fs-3 fw-bold text-dark">@Model.LostCount</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="p-3 rounded-4 shadow-sm text-center" style="background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(255, 255, 255, 0.6);">
+            <div class="text-success fw-bold small text-uppercase">Found Items</div>
+            <div class="fs-3 fw-bold text-dark">@Model.FoundCount</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="p-3 rounded-4 shadow-sm text-center" style="background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(255, 255, 255, 0.6);">
+            <div class="text-primary fw-bold small text-uppercase">Registered Users</div>
+            <div class="fs-3 fw-bold text-dark">@Model.TotalUsers</div>
+        </div>
+    </div>
+</div>
